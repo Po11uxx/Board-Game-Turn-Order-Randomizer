@@ -143,6 +143,7 @@ def usage_chart(usage):
     return ''.join(parts)
 
 
+# Render verification results and recovery guidance.
 def result_summary(result, evidence):
     if not result:
         return '<p>Generate an application to see test results and requirements needing review.</p>'

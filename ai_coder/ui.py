@@ -180,11 +180,17 @@ def start_preview(result):
     global PREVIEW
     if not result or result['status'] != 'PASSED':
         raise gr.Error('Preview requires passed tests and startup verification.')
-    stop_preview()
-    PREVIEW, url = RUNNER.preview(Path(result['generated']))
-    return f'Open the generated app: [{url}]({url}). Manually verify shuffle, edit and reset; this is separate from automated tests.'
+    if not BUSY.acquire(blocking=False):
+        raise gr.Error('Another generation or preview operation is running. Please wait.')
+    try:
+        stop_preview()
+        PREVIEW, url = RUNNER.preview(Path(result['generated']))
+        return f'Open the generated app: [{url}]({url}). Manually verify shuffle, edit and reset; this is separate from automated tests.'
+    finally:
+        BUSY.release()
 
 
+# Update preview controls for startup, success, and failure.
 def preview_display(result):
     yield gr.update(value='Starting preview…', visible=True), gr.update(visible=True, interactive=False), gr.update(visible=False)
     try:
@@ -196,6 +202,7 @@ def preview_display(result):
         yield gr.update(value=message, visible=True), gr.update(interactive=True), gr.update(visible=True)
 
 
+# Stop the preview and hide its stop control.
 def stop_preview_display():
     return stop_preview(), gr.update(visible=False)
 
@@ -269,8 +276,8 @@ def build_ui():
                      [status, code, tests, evidence, trace_visual, trace, usage_visual, usage, download, result, button, summary, preview, preview_link, close, edit, description, requirements],
                      api_name='generate', show_progress='hidden',
                      concurrency_limit=1, concurrency_id='generation', trigger_mode='once')
-        preview.click(preview_display, result, [preview_link, preview, close], show_progress='hidden', concurrency_limit=1, concurrency_id='preview')
-        close.click(stop_preview_display, outputs=[preview_link, close], show_progress='hidden', concurrency_limit=1, concurrency_id='preview')
+        preview.click(preview_display, result, [preview_link, preview, close], show_progress='hidden', concurrency_limit=1, concurrency_id='generation')
+        close.click(stop_preview_display, outputs=[preview_link, close], show_progress='hidden', concurrency_limit=1, concurrency_id='generation')
     return app
 
 

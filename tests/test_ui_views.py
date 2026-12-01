@@ -60,6 +60,7 @@ def test_code_toggle_keeps_one_component_and_does_not_replace_content():
     assert display_values(('Planning', *([gr.skip()] * 8)))[1] == gr.skip()
 
 
+# Verify overview shows final revision and escapes manual criteria.
 def test_overview_shows_final_revision_and_escapes_manual_criteria():
     from ai_coder.ui_views import result_summary
     result = {'reports': [{'passed': 2, 'collected': 3, 'startup_ok': False},
@@ -74,5 +75,6 @@ def test_overview_shows_final_revision_and_escapes_manual_criteria():
     assert 'manual verification' in html
 
 
+# Verify not run status is not shown as running.
 def test_not_run_status_is_not_shown_as_running():
     assert 'status-not-run' in status_card('NOT RUN · run abc\nDocker unavailable')

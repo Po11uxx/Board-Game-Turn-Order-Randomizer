@@ -1,8 +1,8 @@
 # AI Coder Run Guide
 
-Updated: November 19, 2026. This guide covers the Python, Gradio, Gemini, MCP and Docker implementation. Commands use macOS zsh/bash syntax.
+Updated: November 30, 2026. This guide covers the Python, Gradio, Gemini, MCP and Docker implementation. Commands use macOS zsh/bash syntax.
 
-> At the time of writing, the implementation is on the local `feature/ai-coder` branch and has not been committed or pushed. Team members need the complete implementation, including `ai_coder/`; cloning the earlier design-only GitHub revision is not sufficient.
+> Use the current implementation checkout. The repository README provides the concise setup and workflow; rebuild the Docker runner after updates to `runtime/`.
 
 ## 1. Daily startup
 
@@ -79,7 +79,7 @@ unset GEMINI_API_KEY GEMINI_MODEL
 python -m ai_coder.ui
 ```
 
-The UI label **Configured (connection not verified)** means a key is configured; it does not prove that account access or connectivity works. A real generation makes actual API requests. The application never automatically switches to another model.
+A configured key does not prove account access or connectivity. A real generation makes actual API requests. The application never automatically switches to another model.
 
 ### Build the execution image
 
@@ -94,7 +94,7 @@ Keep the image name `ai-coder-runner:1`, which the runner expects. The first bui
 
 ## 3. Generate an application
 
-1. Check the model name and backend key status in the UI.
+1. Confirm that the model and key are configured in the backend `.env`.
 2. Enter the application description in **Software description**. The default is Board Game Turn Order Randomizer.
 3. Enter one numbered requirement per line in **Requirements**, using unique IDs:
 

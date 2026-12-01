@@ -139,9 +139,11 @@ def test_runtime_disables_browser_history(tmp_path):
     assert '--env=GRADIO_RUN_HISTORY=False' in DockerRunner.restrictions(tmp_path)
 
 
+# Verify preview failure includes logs and removes container.
 def test_preview_failure_includes_logs_and_removes_container(monkeypatch, tmp_path):
     calls = []
 
+    # Simulate Docker command results for this scenario.
     def command(*args, **kwargs):
         calls.append(args)
         output = {'port': '127.0.0.1:34567', 'inspect': 'false', 'logs': 'App startup traceback'}
@@ -155,7 +157,9 @@ def test_preview_failure_includes_logs_and_removes_container(monkeypatch, tmp_pa
     assert calls[-1][0:2] == ('rm', '-f')
 
 
+# Verify cleanup timeout does not hide execution failure.
 def test_cleanup_timeout_does_not_hide_execution_failure(monkeypatch, tmp_path):
+    # Simulate Docker command results for this scenario.
     def command(*args, **kwargs):
         if args[0] == 'rm':
             raise subprocess.TimeoutExpired(args, 15)
@@ -167,10 +171,12 @@ def test_cleanup_timeout_does_not_hide_execution_failure(monkeypatch, tmp_path):
     assert runner.run(tmp_path).detail == 'Original Docker failure'
 
 
+# Verify preview retries until http ready.
 def test_preview_retries_until_http_ready(monkeypatch, tmp_path):
     from unittest.mock import MagicMock
     import urllib.error
 
+    # Simulate Docker command results for this scenario.
     def command(*args, **kwargs):
         output = {'port': '127.0.0.1:34567', 'inspect': 'true'}
         return SimpleNamespace(returncode=0, stdout=output.get(args[0], ''), stderr='')
@@ -188,9 +194,11 @@ def test_preview_retries_until_http_ready(monkeypatch, tmp_path):
     assert opener.open.call_count == 2
 
 
+# Verify preview timeout cleans up.
 def test_preview_timeout_cleans_up(monkeypatch, tmp_path):
     calls = []
 
+    # Simulate Docker command results for this scenario.
     def command(*args, **kwargs):
         calls.append(args)
         return SimpleNamespace(returncode=0, stdout='127.0.0.1:34567' if args[0] == 'port' else '', stderr='')

@@ -146,3 +146,10 @@ Publication regression check: 37 tests passed on November 20; one upstream Googl
 ### Failure recovery UI (2026-11-24)
 
 See [Recovery state machine](RECOVERY_STATE_MACHINE.md) for terminal-state actions and provider retry limits. MCP calls allow 540 seconds to cover four 120-second API requests plus bounded backoff. Generation uses hidden Gradio progress overlays; Run status and MCP activity remain the progress indicators.
+
+
+### Coverage and preview audit fixes (2026-11-30)
+
+Coverage accepts only module-level test functions. The runner records executed test names from pytest JUnit XML (normalizing parameter suffixes); a successful report missing any automated coverage target becomes ERROR, not PASSED. This checks execution, not semantic assertion quality. Rebuild the runner image after this runtime change; older images without executed test names cannot establish mapped coverage.
+
+Generation, preview startup and stop use the same Gradio concurrency group. Preview startup also acquires the shared BUSY lock, preventing a new generation from clearing state while a preview is starting. Added regressions and short missing function comments; retained team headers in all code files.

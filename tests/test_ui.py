@@ -97,6 +97,7 @@ def test_mcp_activity_streams_before_final_result(monkeypatch, tmp_path):
     asyncio.run(scenario())
 
 
+# Verify result display enables preview only for passed runs.
 def test_result_display_enables_preview_only_for_passed_runs():
     import gradio as gr
     from ai_coder.ui import display_values

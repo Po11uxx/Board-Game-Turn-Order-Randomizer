@@ -80,6 +80,7 @@ def execute():
     if Path('/tmp/results.xml').exists():
         xml_root = ET.parse('/tmp/results.xml').getroot()
         suites = [xml_root] if xml_root.tag == 'testsuite' else list(xml_root.iter('testsuite'))
+        report['executed_tests'] = sorted({case.get('name', '').split('[', 1)[0] for case in xml_root.iter('testcase') if case.find('skipped') is None})
         report['collected'] = sum(int(s.get('tests', 0)) for s in suites)
         report['failed'] = sum(int(s.get('failures', 0)) + int(s.get('errors', 0)) for s in suites)
         report['skipped'] = sum(int(s.get('skipped', 0)) for s in suites)

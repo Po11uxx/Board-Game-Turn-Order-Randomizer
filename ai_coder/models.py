@@ -105,3 +105,4 @@ class Execution(Contract):
     failed: int = 0
     skipped: int = 0
     startup_ok: bool = False
+    executed_tests: list[str] = Field(default_factory=list)

@@ -38,7 +38,7 @@ class Runner:
     def run(self, root):
         self.test_snapshots.append((root / 'tests/test_value.py').read_bytes())
         status = next(self.statuses)
-        return Execution(status=status, detail='fixture', collected=1, passed=int(status=='PASSED'), startup_ok=status=='PASSED')
+        return Execution(status=status, detail='fixture', collected=1, passed=int(status=='PASSED'), startup_ok=status=='PASSED', executed_tests=['test_value'])
 
 
 # Verify that two application repairs can succeed without changing the test files.
@@ -196,11 +196,13 @@ def test_tests_using_undeclared_ui_callbacks_regenerate_before_execution(tmp_pat
     assert (Path(result['generated']).parent / 'rejected_tests.json').exists()
 
 
+# Verify runner check exception exports diagnostic bundle.
 def test_runner_check_exception_exports_diagnostic_bundle(tmp_path):
     import json
     import zipfile
 
     class BrokenRunner:
+        # Simulate a runner health-check failure.
         def check(self):
             raise OSError('Docker socket unavailable')
 
@@ -210,3 +212,24 @@ def test_runner_check_exception_exports_diagnostic_bundle(tmp_path):
     assert agents.calls == []
     with zipfile.ZipFile(result['bundle']) as archive:
         assert 'Docker socket unavailable' in json.loads(archive.read('result.json'))['detail']
+
+
+# Reject coverage that names an uncollectable nested test.
+def test_nested_test_cannot_satisfy_coverage():
+    from ai_coder.models import Spec, TestSuite
+    from ai_coder.orchestrator import validate_tests
+    suite = TestSuite.model_validate(SUITE)
+    suite.files[0].content = 'def helper():\n    def test_value():\n        assert True\n'
+    with pytest.raises(ValueError):
+        validate_tests(suite, Spec.model_validate(SPEC))
+
+
+# A passing report must include the tests claimed by automated coverage.
+def test_missing_executed_mapping_is_error(tmp_path):
+    class MissingRunner(Runner):
+        # Simulate pytest passing an unrelated test only.
+        def run(self, root):
+            return Execution(status='PASSED', detail='unrelated test passed', collected=1, passed=1, startup_ok=True)
+    result = asyncio.run(Pipeline(tmp_path, Agents(), MissingRunner([])).run(REQ))
+    assert result['status'] == 'ERROR'
+    assert 'coverage' in result['detail'].lower()

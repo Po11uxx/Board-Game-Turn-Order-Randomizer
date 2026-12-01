@@ -33,7 +33,7 @@ def validate_tests(suite, spec):
             tree = ast.parse(file.content, filename=file.path)
         except SyntaxError as exc:
             raise TestPreparationError(f'{file.path}:{exc.lineno}: {exc.msg}') from None
-        functions.update(n.name for n in ast.walk(tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith('test_'))
+        functions.update(n.name for n in tree.body if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and n.name.startswith('test_'))
         for node in ast.walk(tree):
             if isinstance(node, ast.ImportFrom) and node.level == 0 and node.module == 'app':
                 unknown = {name.name for name in node.names} - callbacks
@@ -135,6 +135,11 @@ class Pipeline:
                     if {p: h for p, h in hashes.items() if p.startswith('tests/')} != test_hashes:
                         raise ValueError('Test files changed during repair')
                     report = await asyncio.to_thread(self.runner.run, ws.generated)
+                    if report.status == 'PASSED':
+                        required_tests = {name for item in suite.coverage if item.method == 'automated' for name in item.test_names}
+                        missing = required_tests - set(report.executed_tests)
+                        if missing:
+                            report = report.model_copy(update={'status': 'ERROR', 'detail': 'Automated coverage tests were not executed: ' + ', '.join(sorted(missing))})
                     status, detail = report.status, report.detail
                     reports.append(dict(revision=round_index, files=hashes, **report.model_dump()))
                     ws.save('reports.json', reports)

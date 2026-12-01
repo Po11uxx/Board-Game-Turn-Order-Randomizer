@@ -21,3 +21,5 @@
  - When helpful error text is required, assert it is non-empty; check case-insensitive semantic keywords only when those keywords are explicitly part of the contract. Do not require an arbitrary word such as "mismatch" when equivalent wording is valid.
  - If exact error text is explicitly specified, assert that text as specified. Do not relax required validation, exception types, boundary cases or other behavioral assertions.
  - These rules apply during initial test generation. Never rewrite locked tests after execution begins to make failing code pass.
+
+ - Define tests as module-level test_* functions; do not nest tests or use test classes. Coverage test_names must name these functions.
